@@ -1,20 +1,23 @@
-# Environment variables
+# Environment
 .env
-.env.*
-!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
 
 # Python
 __pycache__/
 *.py[cod]
-venv/
+.pytest_cache/
 .venv/
+venv/
 
-# Jupyter
-.ipynb_checkpoints/
+# Logs
+*.log
 
-# IDE
-.vscode/
-
-# OS
+# OS files
 .DS_Store
 Thumbs.db
+
+# Editor
+.vscode/

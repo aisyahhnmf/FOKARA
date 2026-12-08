@@ -1,10 +1,18 @@
-# Environment
-.env
-venv/
-
 # Python cache
 __pycache__/
-*.pyc
+*.py[cod]
 
-# Testing
+# Virtual environment
+.venv/
+venv/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Test cache
 .pytest_cache/
+
+# Logs
+*.log

@@ -13,7 +13,7 @@ from supabase import create_client
 # CONFIGURATION
 # =====================================================
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 
 CSV_PATH = ROOT / "data_analyst_llm" / "data" / "question_bank.csv"
 ENV_PATH = ROOT / "backend" / ".env"

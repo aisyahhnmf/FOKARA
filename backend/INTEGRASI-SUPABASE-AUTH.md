@@ -1,4 +1,4 @@
-# Integrasi Supabase Auth semRAUT
+# Integrasi Supabase Auth FOKARA
 
 ## 1. Database
 

@@ -1,4 +1,4 @@
-# Integrasi frontend semRAUT dengan backend
+# Integrasi Frontend FOKARA dengan Backend
 
 Frontend ini sudah dikonfigurasi untuk memakai FastAPI, bukan mock.
 
