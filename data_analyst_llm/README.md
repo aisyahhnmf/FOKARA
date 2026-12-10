@@ -1,55 +1,102 @@
-# FOKARA - Data Analyst Starter Package
+# FOKARA — Data Analyst LLM
 
-Paket awal untuk Question Bank, rubric, prompt engineering, RAG, evaluasi jawaban LLM, dan data dummy.
+Folder ini berisi komponen untuk pengelolaan question bank, prompt, knowledge base, Retrieval-Augmented Generation (RAG), generasi pertanyaan, dan evaluasi jawaban menggunakan LLM.
 
-## Keputusan desain
-- 7 pertanyaan utama: 2 umum + 5 teknis.
-- 2 pertanyaan umum berlaku untuk seluruh role dan level.
-- 3 role: Data Analyst, Data Scientist, Data Engineer.
-- 3 level: Beginner, Intermediate, Advanced.
-- Total question bank: 47 pertanyaan (2 umum + 3 x 3 x 5 teknis).
-- Rubrik umum: relevance, communication, self_awareness, persuasiveness.
-- Rubrik teknis: relevance, technical_accuracy, reasoning, problem_solving, communication.
-- Skor 0-4. Standar interpretasi disesuaikan level.
-- Follow-up maksimal 2 per pertanyaan utama; aplikasi harus menyimpan counter dan parent_question_id.
+## Cakupan
+
+- Pemilihan pertanyaan berdasarkan role dan level.
+- Generasi pertanyaan dan follow-up.
+- Pengambilan konteks dari knowledge base melalui RAG.
+- Evaluasi jawaban menggunakan rubrik.
+- Validasi struktur hasil evaluasi.
+
+## Keputusan desain question bank
+
+Rancangan question bank pada paket ini mencakup:
+- 7 pertanyaan utama per simulasi: 2 pertanyaan umum dan 5 pertanyaan teknis.
+- 3 role: Data Analyst, Data Scientist, dan Data Engineer.
+- 3 level: Beginner, Intermediate, dan Advanced.
+- Rancangan total 47 pertanyaan: 2 pertanyaan umum dan 3 × 3 × 5 pertanyaan teknis.
+
+Rubrik umum mencakup `relevance`, `communication`, `self_awareness`, dan `persuasiveness`. Rubrik teknis mencakup `relevance`, `technical_accuracy`, `reasoning`, `problem_solving`, dan `communication`. Skor rubrik dirancang pada rentang 0–4.
+
+Follow-up dirancang maksimal dua pertanyaan untuk setiap pertanyaan utama. Hubungan pertanyaan lanjutan perlu disimpan menggunakan `parent_question_id` dan counter yang sesuai.
 
 ## Struktur folder
-- data/: question bank, rubric, schema, dummy data
-- prompts/: prompt generation, evaluation, follow-up, RAG
-- knowledge_base/: dokumen referensi ringkas per role
-- src/: question selector, RAG engine, LLM engine, contoh runner
+
+```text
+data_analyst_llm/
+├── data/
+│   ├── question_bank.csv
+│   ├── question_bank_backup.csv
+│   ├── rubric.json
+│   ├── evaluation_schema.json
+│   └── *_dummy.csv
+├── knowledge_base/
+│   ├── data_analyst.md
+│   ├── data_engineer.md
+│   └── data_scientist.md
+├── prompts/
+│   ├── 01_question_generation.txt
+│   ├── 02_answer_evaluation.txt
+│   ├── 03_followup_generation.txt
+│   └── 04_rag_answering.txt
+├── src/
+│   ├── followup_engine.py
+│   ├── llm_engine.py
+│   ├── question_selector.py
+│   ├── rag_engine.py
+│   ├── run_evaluation.py
+│   ├── run_question_generation.py
+│   └── validate_question_bank.py
+├── .env.example
+├── requirements.txt
+└── README.md
+```
 
 ## Instalasi
-Disarankan Python 3.10 atau 3.11.
-1. Buat virtual environment.
-2. `pip install -r requirements.txt`
-3. Salin `.env.example` menjadi `.env`, lalu isi GROQ_API_KEY.
-4. Atur environment variable dari `.env` (atau gunakan python-dotenv di aplikasi).
-5. Bangun index: `python src/rag_engine.py`
-6. Uji pemilihan pertanyaan: `python src/question_selector.py`
-7. Uji personalisasi pertanyaan: `python src/run_question_generation.py TECH-002`
-8. Uji evaluasi: `python src/run_evaluation.py`
-9. Fungsi follow-up tersedia di `src/followup_engine.py` dan dipanggil backend setelah evaluasi.
 
-Catatan: script contoh belum otomatis memuat `.env`. Jalankan `set -a; source .env; set +a` pada Linux/macOS, atau atur environment variable melalui terminal/IDE di Windows. Alternatifnya tambahkan `from dotenv import load_dotenv; load_dotenv()` pada awal `llm_engine.py`.
+Gunakan Python yang kompatibel dengan dependency pada `requirements.txt`.
 
-## Alur sistem
-1. Backend menerima role dan experience_level.
-2. `get_session_questions()` mengambil 2 pertanyaan umum + 5 pertanyaan teknis.
-3. Untuk pertanyaan teknis, RAG mengambil konteks berdasarkan role.
-4. LLM menghasilkan evaluasi JSON.
-5. Backend memvalidasi JSON dan menyimpan hasil per question_id.
-6. Jika perlu follow-up dan jumlah follow-up < 2, backend meminta prompt follow-up.
-7. Simpan follow-up sebagai child dari pertanyaan utama dengan parent_question_id.
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
 
-## Catatan integrasi
-- `question_bank.csv` dapat diimpor ke tabel database.
-- Simpan role dan experience_level pada setiap interview_session.
-- Simpan prompt_version, model_name, retrieved_sources, dan created_at untuk audit.
-- Jangan menyimpan API key di repository.
-- Dummy data ditandai `is_synthetic=true`; tidak boleh dipresentasikan sebagai hasil pengguna nyata.
-- CV observations berasal dari modul Computer Vision, bukan dibuat oleh LLM evaluator.
-- Hasil analisis statistik dan clustering harus menggunakan data yang cukup; data dummy hanya untuk menguji pipeline.
+Salin `.env.example` menjadi `.env` dan isi API key yang dibutuhkan secara lokal. Jangan commit `.env`.
 
-## Batasan prototipe
-RAG saat ini menggunakan dokumen Markdown ringkas buatan untuk demonstrasi. Sebelum evaluasi serius, tambahkan referensi tepercaya, tanggal/versi sumber, dan pemeriksaan isi dokumen. Embedding retrieval tidak menjamin jawaban benar. Evaluasi LLM perlu dibandingkan dengan penilai manusia atau answer key yang ditinjau.
+## Modul utama
+
+| File | Fungsi |
+|---|---|
+| `question_selector.py` | Memilih pertanyaan dari question bank berdasarkan parameter sesi |
+| `rag_engine.py` | Menyediakan retrieval konteks dari knowledge base |
+| `llm_engine.py` | Menangani interaksi dengan layanan/model LLM |
+| `run_question_generation.py` | Runner untuk pengujian generasi pertanyaan |
+| `run_evaluation.py` | Runner untuk pengujian evaluasi jawaban |
+| `followup_engine.py` | Logika pembentukan pertanyaan lanjutan |
+| `validate_question_bank.py` | Validasi data question bank |
+
+## Alur integrasi
+
+1. Backend menerima role dan level pengalaman.
+2. Sistem memilih pertanyaan umum dan teknis.
+3. RAG mengambil konteks relevan dari knowledge base untuk kebutuhan yang sesuai.
+4. LLM menghasilkan pertanyaan atau evaluasi dalam format yang diminta prompt.
+5. Backend memvalidasi struktur keluaran dan mengaitkan hasil dengan pertanyaan/jawaban.
+6. Jika diperlukan, sistem dapat menghasilkan follow-up dengan memperhatikan batas jumlah dan relasi pertanyaan induk.
+
+Detail integrasi aktual dapat berbeda mengikuti implementasi backend dan konfigurasi deployment.
+
+## Data dummy
+
+File dengan akhiran `_dummy.csv` digunakan untuk pengujian atau demonstrasi pipeline. Data tersebut bukan rekaman hasil wawancara pengguna nyata dan tidak boleh disajikan sebagai data empiris pengguna.
+
+## Batasan
+
+Knowledge base yang tersedia merupakan dokumen ringkas untuk prototipe. Retrieval tidak menjamin kebenaran konteks, dan keluaran LLM dapat mengandung kesalahan. Evaluasi yang lebih kuat memerlukan sumber tepercaya, versi sumber, pengujian terstruktur, dan pembandingan dengan penilai manusia atau answer key yang tervalidasi.
+
+## Keamanan
+
+Jangan memasukkan API key, secret, access token, atau refresh token ke dalam source code, prompt, notebook, atau repository.

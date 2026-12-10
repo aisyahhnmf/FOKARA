@@ -1,4 +1,3 @@
-
 from pathlib import Path
 import json
 
@@ -17,22 +16,29 @@ PROJECT_ROOT = Path(__file__).resolve().parents[4]
 MODEL_DIR = (
     PROJECT_ROOT
     / "modeling"
-    / "semRAUT-dea_modeling"
     / "testing model with camera"
+    / "models"
+)
+
+CLASS_DIR = (
+    PROJECT_ROOT
+    / "modeling"
+    / "testing model with camera"
+    / "class"
 )
 
 # Head Motion
-MODEL_PATH = MODEL_DIR / "models" / "efficientnet_b0_headmotion.pth"
-CLASS_MAPPING_PATH = MODEL_DIR / "class" / "class_mapping_headmotion.json"
+MODEL_PATH = MODEL_DIR / "efficientnet_b0_headmotion.pth"
+CLASS_MAPPING_PATH = CLASS_DIR / "class_mapping_headmotion.json"
 
 # Eye Tracking
 EYE_TRACKING_MODEL_PATH = (
-    MODEL_DIR / "models" / "efficientnet_b0_best_eyes_tracking.pth"
+    MODEL_DIR / "efficientnet_b0_best_eyes_tracking.pth"
 )
 
 # Facial Expression
 FACIAL_EXPRESSION_MODEL_PATH = (
-    MODEL_DIR / "models" / "tf_efficientnetv2_s_rafdb_expression.pth"
+    MODEL_DIR / "tf_efficientnetv2_s_rafdb_expression.pth"
 )
 
 
